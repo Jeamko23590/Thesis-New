@@ -1,0 +1,181 @@
+import { MeasurementData, MeasurementResult } from '../types/measurement';
+
+/**
+ * Exports measurement data to CSV format
+ */
+export function exportToCSV(measurementData: MeasurementData): string {
+  const headers = [
+    'Measurement ID',
+    'Timestamp',
+    'Device Model',
+    'Measurement Name',
+    'Value (cm)',
+    'Confidence',
+    'Method',
+    'Notes',
+    'Scan Angles',
+  ];
+
+  const rows = measurementData.measurements.map((measurement: MeasurementResult) => [
+    measurementData.id,
+    new Date(measurementData.timestamp).toISOString(),
+    measurementData.deviceModel,
+    measurement.name,
+    measurement.value.toFixed(2),
+    measurement.confidence.toFixed(3),
+    measurement.method,
+    measurement.notes || '',
+    measurementData.scanAngles.map(scan => scan.angle).join(';'),
+  ]);
+
+  const csvContent = [headers, ...rows]
+    .map(row => row.map(field => `"${field}"`).join(','))
+    .join('\n');
+
+  return csvContent;
+}
+
+/**
+ * Exports measurement data to JSON format
+ */
+export function exportToJSON(measurementData: MeasurementData): string {
+  const exportData = {
+    metadata: {
+      exportVersion: '1.0',
+      exportTimestamp: new Date().toISOString(),
+      appVersion: '1.0.0',
+    },
+    measurement: measurementData,
+    validation: {
+      note: 'For tailoring-grade accuracy, validate against ground-truth measurements and tune correction factors.',
+      recommendedAccuracy: {
+        mae: '< 2.0 cm',
+        within2cm: '> 80%',
+      },
+    },
+  };
+
+  return JSON.stringify(exportData, null, 2);
+}
+
+/**
+ * Exports validation data to CSV format for analysis
+ */
+export function exportValidationCSV(
+  measurements: Array<{
+    subjectId: string;
+    measurementName: string;
+    tapeCm: number;
+    arCm: number;
+    timestamp: string;
+    deviceModel: string;
+    notes?: string;
+  }>
+): string {
+  const headers = [
+    'Subject ID',
+    'Measurement Name',
+    'Tape Measure (cm)',
+    'AR Measurement (cm)',
+    'Error (cm)',
+    'Percent Error (%)',
+    'Within 1cm',
+    'Within 2cm',
+    'Within 5cm',
+    'Timestamp',
+    'Device Model',
+    'Notes',
+  ];
+
+  const rows = measurements.map(measurement => {
+    const error = Math.abs(measurement.arCm - measurement.tapeCm);
+    const percentError = (error / measurement.tapeCm) * 100;
+    const within1cm = error <= 1.0 ? 'Yes' : 'No';
+    const within2cm = error <= 2.0 ? 'Yes' : 'No';
+    const within5cm = error <= 5.0 ? 'Yes' : 'No';
+
+    return [
+      measurement.subjectId,
+      measurement.measurementName,
+      measurement.tapeCm.toFixed(2),
+      measurement.arCm.toFixed(2),
+      error.toFixed(2),
+      percentError.toFixed(2),
+      within1cm,
+      within2cm,
+      within5cm,
+      measurement.timestamp,
+      measurement.deviceModel,
+      measurement.notes || '',
+    ];
+  });
+
+  const csvContent = [headers, ...rows]
+    .map(row => row.map(field => `"${field}"`).join(','))
+    .join('\n');
+
+  return csvContent;
+}
+
+/**
+ * Generates a measurement report in markdown format
+ */
+export function generateMeasurementReport(measurementData: MeasurementData): string {
+  const report = `# Body Measurement Report
+
+## Scan Information
+- **Scan ID**: ${measurementData.id}
+- **Timestamp**: ${new Date(measurementData.timestamp).toLocaleString()}
+- **Device**: ${measurementData.deviceModel}
+- **Scan Angles**: ${measurementData.scanAngles.map(scan => scan.angle).join(', ')}
+
+## Measurements
+
+| Measurement | Value (cm) | Confidence | Method | Notes |
+|-------------|------------|------------|--------|-------|
+${measurementData.measurements.map(m => 
+  `| ${m.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} | ${m.value.toFixed(1)} | ${(m.confidence * 100).toFixed(1)}% | ${m.method} | ${m.notes || '-'} |`
+).join('\n')}
+
+## Scan Quality
+${measurementData.scanAngles.map(scan => 
+  `- **${scan.angle}**: ${scan.frames.length} frames, confidence: ${(scan.confidence * 100).toFixed(1)}%`
+).join('\n')}
+
+## Validation Results
+${measurementData.validationData ? `
+- **Mean Absolute Error**: ${measurementData.validationData.errorMetrics?.mae.toFixed(2)} cm
+- **Root Mean Square Error**: ${measurementData.validationData.errorMetrics?.rmse.toFixed(2)} cm
+- **Bias**: ${measurementData.validationData.errorMetrics?.bias.toFixed(2)} cm
+- **Within 1cm**: ${((measurementData.validationData.errorMetrics?.within1cm || 0) * 100).toFixed(1)}%
+- **Within 2cm**: ${((measurementData.validationData.errorMetrics?.within2cm || 0) * 100).toFixed(1)}%
+- **Within 5cm**: ${((measurementData.validationData.errorMetrics?.within5cm || 0) * 100).toFixed(1)}%
+` : 'No validation data available'}
+
+## Important Notes
+- These measurements are derived from AR depth sensors and pose estimation
+- For tailoring-grade accuracy, validate against ground-truth measurements
+- Correction factors should be tuned with representative datasets
+- Device sensor quality affects measurement accuracy
+
+---
+*Generated by AR Body Measurement App v1.0.0*
+`;
+
+  return report;
+}
+
+/**
+ * Exports measurement data in multiple formats
+ */
+export async function exportAllFormats(measurementData: MeasurementData): Promise<{
+  csv: string;
+  json: string;
+  report: string;
+}> {
+  return {
+    csv: exportToCSV(measurementData),
+    json: exportToJSON(measurementData),
+    report: generateMeasurementReport(measurementData),
+  };
+}

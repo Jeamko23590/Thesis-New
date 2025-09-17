@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "AR Body Measurement",
+    "slug": "ar-body-measurement",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourcompany.ar-body-measurement",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app uses the camera for AR body measurement scanning.",
+        "NSLocationWhenInUseUsageDescription": "This app uses location for AR world tracking.",
+        "NSMotionUsageDescription": "This app uses motion sensors for AR tracking."
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "package": "com.yourcompany.ar_body_measurement",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera for AR body measurement scanning."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e92cc807-fa73-464f-915a-3a26fa795162"
+      }
+    },
+    "owner": "nikowastaken"
+  }
+}

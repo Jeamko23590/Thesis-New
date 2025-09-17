@@ -1,0 +1,122 @@
+{
+  "version": "1.0.0",
+  "description": "Correction factors for AR body measurement accuracy tuning",
+  "note": "These factors MUST be tuned with ground-truth dataset for tailoring-grade accuracy",
+  "factors": {
+    "chest": {
+      "value": 1.00,
+      "description": "Chest/bust circumference correction",
+      "tuning_notes": "Start with 1.00, adjust based on validation data"
+    },
+    "waist": {
+      "value": 1.02,
+      "description": "Waist circumference correction",
+      "tuning_notes": "Typically needs slight increase due to soft tissue compression"
+    },
+    "hips": {
+      "value": 1.01,
+      "description": "Hip circumference correction",
+      "tuning_notes": "Minimal correction needed for most body types"
+    },
+    "thigh": {
+      "value": 1.04,
+      "description": "Thigh circumference correction",
+      "tuning_notes": "Higher correction due to muscle and soft tissue variation"
+    },
+    "calf": {
+      "value": 1.03,
+      "description": "Calf circumference correction",
+      "tuning_notes": "Moderate correction for muscle definition"
+    },
+    "neck": {
+      "value": 1.00,
+      "description": "Neck circumference correction",
+      "tuning_notes": "Usually accurate without correction"
+    },
+    "wrist": {
+      "value": 1.00,
+      "description": "Wrist circumference correction",
+      "tuning_notes": "Usually accurate without correction"
+    },
+    "ankle": {
+      "value": 1.00,
+      "description": "Ankle circumference correction",
+      "tuning_notes": "Usually accurate without correction"
+    }
+  },
+  "validation_targets": {
+    "mae_cm": 2.0,
+    "within_2cm_percent": 80,
+    "within_1cm_percent": 60,
+    "note": "Target accuracy goals - actual results depend on device sensors and user compliance"
+  },
+  "tuning_guidelines": {
+    "data_requirements": {
+      "minimum_subjects": 50,
+      "measurements_per_subject": 14,
+      "ground_truth_method": "Professional tape measure by trained technician"
+    },
+    "tuning_process": [
+      "1. Collect ground-truth measurements for representative dataset",
+      "2. Run AR measurements with current correction factors",
+      "3. Calculate error metrics (MAE, RMSE, bias) per measurement type",
+      "4. Adjust correction factors based on systematic bias",
+      "5. Re-validate with independent test set",
+      "6. Document final factors and validation results"
+    ],
+    "factor_adjustment": {
+      "if_ar_measurement_too_large": "Decrease correction factor",
+      "if_ar_measurement_too_small": "Increase correction factor",
+      "adjustment_step_size": 0.01,
+      "max_adjustment": 0.1
+    }
+  },
+  "device_specific_notes": {
+    "ios_lidar": {
+      "depth_quality": "Excellent",
+      "recommended_factors": "Use base factors",
+      "notes": "LiDAR provides most accurate depth data"
+    },
+    "ios_depth_api": {
+      "depth_quality": "Good",
+      "recommended_factors": "Use base factors",
+      "notes": "Depth API provides good depth data on compatible devices"
+    },
+    "android_depth_api": {
+      "depth_quality": "Good",
+      "recommended_factors": "May need slight adjustment",
+      "notes": "Depth quality varies by device manufacturer"
+    },
+    "no_depth_support": {
+      "depth_quality": "Poor",
+      "recommended_factors": "Significant adjustment needed",
+      "notes": "Measurements will have lower confidence and accuracy"
+    }
+  },
+  "measurement_specific_notes": {
+    "height": {
+      "correction_needed": false,
+      "notes": "Direct measurement, no correction factor applied"
+    },
+    "shoulder_width": {
+      "correction_needed": false,
+      "notes": "Direct measurement, no correction factor applied"
+    },
+    "arm_length": {
+      "correction_needed": false,
+      "notes": "Direct measurement, no correction factor applied"
+    },
+    "sleeve_length": {
+      "correction_needed": false,
+      "notes": "Direct measurement, no correction factor applied"
+    },
+    "inseam": {
+      "correction_needed": false,
+      "notes": "Direct measurement, no correction factor applied"
+    },
+    "leg_length": {
+      "correction_needed": false,
+      "notes": "Direct measurement, no correction factor applied"
+    }
+  }
+}
