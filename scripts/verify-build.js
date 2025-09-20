@@ -31,18 +31,18 @@ if (!fs.existsSync(iosObjCFile)) {
 }
 
 // Check Android native module
-const androidKotlinFile = path.join(__dirname, '../android/app/src/main/java/com/yourcompany/ar_body_measurement/ARSessionManagerModule.kt');
-const androidPackageFile = path.join(__dirname, '../android/app/src/main/java/com/yourcompany/ar_body_measurement/ARSessionManagerPackage.kt');
+const androidKotlinFile = path.join(__dirname, '../android/app/src/main/java/com/nikowastaken/arbodymeasurement/ARSessionManagerModule.kt');
+const androidPackageFile = path.join(__dirname, '../android/app/src/main/java/com/nikowastaken/arbodymeasurement/ARSessionManagerPackage.kt');
 
 if (!fs.existsSync(androidKotlinFile)) {
-  console.error('❌ Missing Android Kotlin module: android/app/src/main/java/com/yourcompany/ar_body_measurement/ARSessionManagerModule.kt');
+  console.error('❌ Missing Android Kotlin module: android/app/src/main/java/com/nikowastaken/arbodymeasurement/ARSessionManagerModule.kt');
   hasErrors = true;
 } else {
   console.log('✅ Android Kotlin module found');
 }
 
 if (!fs.existsSync(androidPackageFile)) {
-  console.error('❌ Missing Android package: android/app/src/main/java/com/yourcompany/ar_body_measurement/ARSessionManagerPackage.kt');
+  console.error('❌ Missing Android package: android/app/src/main/java/com/nikowastaken/arbodymeasurement/ARSessionManagerPackage.kt');
   hasErrors = true;
 } else {
   console.log('✅ Android package found');
@@ -100,9 +100,10 @@ if (hasErrors) {
   console.error('❌ Build verification FAILED. Please fix the errors above before building.');
   process.exit(1);
 } else {
-  console.log('✅ Build verification PASSED. Ready for EAS build!');
+  console.log('✅ Build verification PASSED. Ready for Expo Dev Client build!');
   console.log('\n🚀 Next steps:');
-  console.log('1. Run: eas build -p ios --profile production');
-  console.log('2. Run: eas build -p android --profile production');
-  console.log('3. Test on physical devices with AR support');
+  console.log('1. Run: npm run build-dev-client');
+  console.log('2. Install APK on your Android device');
+  console.log('3. Run: npm run start-dev-client');
+  console.log('4. Test AR functionality with real measurements');
 }

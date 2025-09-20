@@ -1,4 +1,4 @@
-package com.yourcompany.ar_body_measurement
+package com.nikowastaken.arbodymeasurement
 
 import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule
@@ -14,3 +14,11 @@ class ARSessionManagerPackage : ReactPackage {
         return emptyList()
     }
 }
+
+
+
+
+
+
+
+

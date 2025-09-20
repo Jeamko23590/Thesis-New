@@ -1,35 +1,23 @@
-import * as tf from '@tensorflow/tfjs';
-import '@tensorflow/tfjs-react-native';
-import * as poseDetection from '@tensorflow-models/pose-detection';
+// TensorFlow.js removed - using native pose detection instead
 import { PoseKeypoint, Point3D } from '../types/measurement';
 
 /**
  * Pose Detection Manager
- * Handles 2D pose detection using TensorFlow.js
- * Keypoints are later unprojected to 3D using depth data
+ * Handles pose detection using native AR modules (ARKit/ARCore)
+ * Keypoints are provided directly from native modules in 3D world coordinates
  */
 export class PoseDetectionManager {
-  private detector: poseDetection.PoseDetector | null = null;
   private isInitialized: boolean = false;
 
   /**
    * Initialize the pose detector
+   * Note: Pose detection is handled by native AR modules
    */
   async initialize(): Promise<void> {
     try {
-      // Initialize TensorFlow.js
-      await tf.ready();
-      
-      // Create pose detector
-      const model = poseDetection.SupportedModels.MoveNet;
-      const detectorConfig: poseDetection.MoveNetModelConfig = {
-        modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING,
-      };
-      
-      this.detector = await poseDetection.createDetector(model, detectorConfig);
+      // Native pose detection is handled by ARSessionManager
       this.isInitialized = true;
-      
-      console.log('Pose detector initialized successfully');
+      console.log('Pose detector initialized (native AR modules)');
     } catch (error) {
       console.error('Failed to initialize pose detector:', error);
       throw error;
@@ -38,139 +26,84 @@ export class PoseDetectionManager {
 
   /**
    * Detect poses in an image
+   * Note: This is now handled by native AR modules
    */
-  async detectPoses(imageData: ImageData): Promise<PoseKeypoint[]> {
-    if (!this.detector || !this.isInitialized) {
+  async detectPoses(_imageData: ImageData): Promise<PoseKeypoint[]> {
+    if (!this.isInitialized) {
       throw new Error('Pose detector not initialized');
     }
 
-    try {
-      const poses = await this.detector.estimatePoses(imageData);
-      
-      if (poses.length === 0) {
-        return [];
-      }
-
-      // Convert to our keypoint format
-      const keypoints = poses[0].keypoints.map(keypoint => ({
-        x: keypoint.x,
-        y: keypoint.y,
-        score: keypoint.score || 0,
-        name: keypoint.name || 'unknown',
-      }));
-
-      return keypoints;
-    } catch (error) {
-      console.error('Error detecting poses:', error);
-      return [];
-    }
+    // Pose detection is now handled by native AR modules
+    // This method is kept for compatibility but should not be used
+    console.warn('detectPoses called - use native AR modules instead');
+    return [];
   }
 
   /**
    * Convert 2D keypoints to 3D using depth data
+   * Note: This is now handled by native AR modules
    */
   unprojectKeypoints(
-    keypoints2D: PoseKeypoint[],
-    depthMap: Float32Array,
-    width: number,
-    height: number,
-    intrinsics: any
+    _keypoints2D: PoseKeypoint[],
+    _depthMap: Float32Array,
+    _width: number,
+    _height: number,
+    _intrinsics: any
   ): Point3D[] {
-    const keypoints3D: Point3D[] = [];
-
-    for (const keypoint of keypoints2D) {
-      // Convert pixel coordinates to depth map coordinates
-      const depthX = Math.floor(keypoint.x);
-      const depthY = Math.floor(keypoint.y);
-      
-      // Ensure coordinates are within bounds
-      if (depthX >= 0 && depthX < width && depthY >= 0 && depthY < height) {
-        const depthIndex = depthY * width + depthX;
-        const depth = depthMap[depthIndex];
-        
-        if (depth > 0 && depth < 10.0) { // Valid depth range
-          // Unproject to 3D world coordinates
-          const x = (keypoint.x - intrinsics.cx) * depth / intrinsics.fx;
-          const y = (keypoint.y - intrinsics.cy) * depth / intrinsics.fy;
-          const z = depth;
-          
-          keypoints3D.push({ x, y, z });
-        } else {
-          // Invalid depth, use estimated depth
-          keypoints3D.push({ x: 0, y: 0, z: 1.0 });
-        }
-      } else {
-        // Out of bounds, use estimated depth
-        keypoints3D.push({ x: 0, y: 0, z: 1.0 });
-      }
-    }
-
-    return keypoints3D;
+    // 3D unprojection is now handled by native AR modules
+    console.warn('unprojectKeypoints called - use native AR modules instead');
+    return [];
   }
 
   /**
-   * Get pose detection confidence
+   * Calculate pose confidence
    */
   calculatePoseConfidence(keypoints: PoseKeypoint[]): number {
     if (keypoints.length === 0) return 0;
     
-    const validKeypoints = keypoints.filter(kp => kp.score > 0.3);
-    const averageScore = validKeypoints.reduce((sum, kp) => sum + kp.score, 0) / validKeypoints.length;
-    
-    return averageScore;
+    const totalScore = keypoints.reduce((sum, kp) => sum + kp.score, 0);
+    return totalScore / keypoints.length;
   }
 
   /**
-   * Check if pose is complete (has all required keypoints)
+   * Check if pose is complete (has all essential keypoints)
    */
   isPoseComplete(keypoints: PoseKeypoint[]): boolean {
-    const requiredKeypoints = [
-      'nose', 'left_eye', 'right_eye', 'left_ear', 'right_ear',
-      'left_shoulder', 'right_shoulder', 'left_elbow', 'right_elbow',
-      'left_wrist', 'right_wrist', 'left_hip', 'right_hip',
-      'left_knee', 'right_knee', 'left_ankle', 'right_ankle'
+    const essentialKeypoints = [
+      'left_shoulder', 'right_shoulder',
+      'left_hip', 'right_hip',
+      'left_knee', 'right_knee',
+      'left_ankle', 'right_ankle'
     ];
     
-    const detectedKeypoints = keypoints.map(kp => kp.name);
-    const hasRequiredKeypoints = requiredKeypoints.every(name => 
-      detectedKeypoints.includes(name)
-    );
-    
-    return hasRequiredKeypoints && keypoints.length >= 12;
+    const keypointNames = keypoints.map(kp => kp.name);
+    return essentialKeypoints.every(name => keypointNames.includes(name));
   }
 
   /**
    * Cleanup resources
    */
   cleanup(): void {
-    if (this.detector) {
-      this.detector.dispose();
-      this.detector = null;
-    }
     this.isInitialized = false;
+    console.log('Pose detector cleaned up');
   }
 }
 
 /**
- * Pose keypoint mapping for body measurements
+ * COCO pose keypoint mapping for native AR modules
  */
 export const POSE_KEYPOINT_MAP = {
-  // Head and neck
   NOSE: 'nose',
   LEFT_EYE: 'left_eye',
   RIGHT_EYE: 'right_eye',
   LEFT_EAR: 'left_ear',
   RIGHT_EAR: 'right_ear',
-  
-  // Upper body
   LEFT_SHOULDER: 'left_shoulder',
   RIGHT_SHOULDER: 'right_shoulder',
   LEFT_ELBOW: 'left_elbow',
   RIGHT_ELBOW: 'right_elbow',
   LEFT_WRIST: 'left_wrist',
   RIGHT_WRIST: 'right_wrist',
-  
-  // Lower body
   LEFT_HIP: 'left_hip',
   RIGHT_HIP: 'right_hip',
   LEFT_KNEE: 'left_knee',
@@ -180,7 +113,7 @@ export const POSE_KEYPOINT_MAP = {
 } as const;
 
 /**
- * Get keypoint by name from pose data
+ * Get keypoint by name
  */
 export function getKeypointByName(
   keypoints: PoseKeypoint[], 

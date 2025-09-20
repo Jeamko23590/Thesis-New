@@ -1,4 +1,4 @@
-package com.yourcompany.ar_body_measurement
+package com.nikowastaken.arbodymeasurement
 
 import android.content.Context
 import com.google.ar.core.*
@@ -10,6 +10,9 @@ import com.google.mlkit.vision.pose.PoseDetection
 import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
 import java.nio.FloatBuffer
+import android.util.Log
+import java.nio.ByteBuffer
+import com.google.mlkit.vision.pose.PoseDetectorOptions
 
 class ARSessionManagerModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
     
@@ -340,3 +343,11 @@ class ARSessionManagerModule(reactContext: ReactApplicationContext) : ReactConte
     
     data class Point3D(val x: Double, val y: Double, val z: Double)
 }
+
+
+
+
+
+
+
+

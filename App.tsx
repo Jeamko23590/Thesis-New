@@ -3,8 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View, Text, TouchableOpacity, Alert } from 'react-native';
-import * as tf from '@tensorflow/tfjs';
-import '@tensorflow/tfjs-react-native';
+// TensorFlow.js removed - using native pose detection instead
 
 import ARScanner from './src/screens/ARScanner';
 import ResultsScreen from './src/screens/ResultsScreen';
@@ -30,41 +29,32 @@ export default function App() {
     initializeApp();
   }, []);
 
-  const initializeApp = async () => {
-    try {
-      // Initialize TensorFlow.js
-      await tf.ready();
-      
-      // Set the backend to 'rn-webgl' for React Native
-      await tf.setBackend('rn-webgl');
-      
-      console.log('TensorFlow.js initialized with rn-webgl backend');
-      
-      // Request permissions
-      const permissions = await requestPermissions();
-      
-      setAppState({
-        isReady: true,
-        tfReady: true,
-        permissionsGranted: permissions,
-      });
-    } catch (error) {
-      console.error('App initialization failed:', error);
-      Alert.alert(
-        'Initialization Error',
-        'Failed to initialize the app. Please restart and try again.'
-      );
-    }
-  };
+      const initializeApp = async () => {
+        try {
+          // Request permissions
+          const permissions = await requestPermissions();
+          
+          setAppState({
+            isReady: true,
+            tfReady: true, // Keep for compatibility
+            permissionsGranted: permissions,
+          });
+        } catch (error) {
+          console.error('App initialization failed:', error);
+          Alert.alert(
+            'Initialization Error',
+            'Failed to initialize the app. Please restart and try again.'
+          );
+        }
+      };
 
   if (!appState.isReady) {
     return (
       <View style={styles.loadingContainer}>
         <Text style={styles.loadingText}>Initializing AR Body Measurement...</Text>
-        <Text style={styles.loadingSubtext}>
-          {!appState.tfReady && 'Loading TensorFlow.js...'}
-          {appState.tfReady && !appState.permissionsGranted && 'Requesting permissions...'}
-        </Text>
+            <Text style={styles.loadingSubtext}>
+              {!appState.permissionsGranted && 'Requesting permissions...'}
+            </Text>
       </View>
     );
   }
